@@ -115,8 +115,8 @@
                 <button id="btn-forgive" class="w-full px-6 py-4 bg-gradient-to-r from-pink-500 to-purple-500 rounded-2xl font-bold text-lg shadow-[0_0_25px_rgba(236,72,153,0.5)] hover:shadow-[0_0_35px_rgba(236,72,153,0.8)] transition-all active:scale-95 relative z-10">
                     Gussa nhi hun 🥺❤️
                 </button>
-                <!-- Evading Button -->
-                <button id="btn-angry" class="w-full px-6 py-4 glass rounded-2xl font-bold text-lg text-white/80 transition-all hover:bg-white/20 absolute bottom-0 left-0">
+                <!-- Evading Button (Toggles Up/Down without changing size) -->
+                <button id="btn-angry" class="w-full px-6 py-4 glass rounded-2xl font-bold text-lg text-white/80 transition-transform duration-300 ease-out absolute bottom-0 left-0 hover:bg-white/20">
                     Abhi Bhi Naraz Hoon 😤
                 </button>
             </div>
@@ -156,8 +156,7 @@
             document.getElementById('audio-icon').textContent = "🎵";
             document.getElementById('audio-text').textContent = "Playing";
 
-            // Sad C Minor Harmonic / Slow Melancholic Progression (Deep & Somber)
-            const notes = [130.81, 155.56, 174.61, 196.00, 207.65, 261.63, 196.00, 155.56]; // C3, Eb3, F3, G3, Ab3, C4, G3, Eb3
+            const notes = [130.81, 155.56, 174.61, 196.00, 207.65, 261.63, 196.00, 155.56];
             let noteIndex = 0;
 
             melodyInterval = setInterval(() => {
@@ -167,17 +166,14 @@
                 const gainNode = audioCtx.createGain();
                 const filter = audioCtx.createBiquadFilter();
 
-                // Sine wave with soft triangle harmonic for deep sad piano tone
                 osc.type = 'triangle'; 
                 
                 let freq = notes[noteIndex % notes.length];
                 osc.frequency.value = freq;
 
-                // Deep lowpass filter to remove brightness and sound melancholic
                 filter.type = 'lowpass';
                 filter.frequency.value = 450; 
 
-                // Slow, sorrowful attack and long fading decay
                 gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
                 gainNode.gain.linearRampToValueAtTime(0.22, audioCtx.currentTime + 0.8);
                 gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 4.0);
@@ -190,7 +186,7 @@
                 osc.stop(audioCtx.currentTime + 4.1);
 
                 noteIndex++;
-            }, 850); // Slow, melancholic pacing
+            }, 850);
         }
 
         function toggleAudio() {
@@ -215,7 +211,6 @@
         const ambientContainer = document.getElementById('ambient-container');
         const explosionContainer = document.getElementById('explosion-container');
         
-        // ONLY VISIBLE "SORRY" VARIATIONS
         const explosionItems = [
             "Sorry 🥺", 
             "Sorryyyy 😭", 
@@ -233,15 +228,12 @@
             const el = document.createElement('div');
             el.className = 'particle font-extrabold text-center absolute';
             
-            // Random content
             el.innerText = items[Math.floor(Math.random() * items.length)];
             
-            // Random sizing focused on bold visibility
             const size = isAmbient ? (Math.random() * 0.8 + 0.6) : (Math.random() * 1.8 + 1.2);
             el.style.fontSize = `${size}rem`;
             el.style.left = `${Math.random() * 90 + 5}vw`;
             
-            // High visibility pastel colors
             const colors = ['#ffffff', '#fbcfe8', '#ffe4e6', '#f43f5e', '#fda4af'];
             el.style.color = colors[Math.floor(Math.random() * colors.length)];
             
@@ -255,7 +247,6 @@
             }, duration * 1000);
         }
 
-        // Ambient background effect
         setInterval(() => {
             createParticle(ambientContainer, ["🥺", "💧", "💔", "✨"], 10, 18, true);
         }, 1200);
@@ -294,21 +285,20 @@
                 showEl.classList.add(displayClass);
                 showEl.classList.add('fade-enter');
                 
-                void showEl.offsetWidth; // Reflow
+                void showEl.offsetWidth;
                 
                 showEl.classList.remove('fade-enter');
                 showEl.classList.add('fade-enter-active');
             }, 500);
         }
 
-        // Stage 1 -> Stage 2 (Sorry Explosion)
+        // Stage 1 -> Stage 2
         document.getElementById('btn-main').addEventListener('click', () => {
             initAudio();
             playMelody();
 
             transition(s1, s2, 'flex');
 
-            // Trigger intense stream of "Sorry" particles
             const explosionInterval = setInterval(() => {
                 for(let i = 0; i < 4; i++) {
                     createParticle(explosionContainer, explosionItems, 2, 3.8);
@@ -319,7 +309,6 @@
                 pBar.style.width = '0%';
             }, 50);
 
-            // Exactly 5 seconds explosion
             setTimeout(() => {
                 clearInterval(explosionInterval);
                 explosionContainer.innerHTML = '';
@@ -327,32 +316,23 @@
             }, 5000);
         });
 
-        // Stage 3 Interactions
+        // Up / Down Toggle Movement Logic (Size remains 100% same)
         const btnAngry = document.getElementById('btn-angry');
-        
-        function runAway(e) {
-            e.preventDefault();
-            
-            if (btnAngry.style.position !== 'fixed') {
-                const rect = btnAngry.getBoundingClientRect();
-                btnAngry.style.position = 'fixed';
-                btnAngry.style.width = `${rect.width}px`;
-                btnAngry.style.zIndex = '9999';
-            }
+        let isUp = false;
 
-            const w = window.innerWidth - btnAngry.offsetWidth - 30;
-            const h = window.innerHeight - btnAngry.offsetHeight - 30;
-            
-            const randomX = Math.max(20, Math.floor(Math.random() * w));
-            const randomY = Math.max(20, Math.floor(Math.random() * h));
-            
-            btnAngry.style.left = `${randomX}px`;
-            btnAngry.style.top = `${randomY}px`;
+        function toggleUpDown(e) {
+            e.preventDefault();
+            isUp = !isUp;
+            if (isUp) {
+                btnAngry.style.transform = 'translateY(-130px)'; // Smoothly shifts UP above the other button
+            } else {
+                btnAngry.style.transform = 'translateY(0px)';    // Smoothly shifts back DOWN
+            }
         }
 
-        btnAngry.addEventListener('mouseover', runAway);
-        btnAngry.addEventListener('touchstart', runAway);
-        btnAngry.addEventListener('click', runAway);
+        btnAngry.addEventListener('mouseover', toggleUpDown);
+        btnAngry.addEventListener('touchstart', toggleUpDown);
+        btnAngry.addEventListener('click', toggleUpDown);
 
         // Forgive Button -> Stage 4
         document.getElementById('btn-forgive').addEventListener('click', () => {
